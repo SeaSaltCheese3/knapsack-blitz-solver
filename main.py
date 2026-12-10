@@ -1,3 +1,26 @@
+"""Exact 0/1 knapsack solver.
+
+Reads one input file from /input (first line: number of cases; each case is
+"n W" followed by n "weight value" pairs) and writes the maximum total value
+per case to the matching file in /output.
+
+Method selection (per case, after dropping items that cannot help -- weight
+above capacity or non-positive value -- and taking everything when the total
+weight already fits):
+
+- Small n (<= 36 items): meet-in-the-middle. Both halves are enumerated,
+  the second half is reduced to its Pareto frontier (sorted by weight, best
+  value so far), and each left subset is paired with the best fitting right
+  subset by binary search.
+- Otherwise the cheaper dynamic program wins, comparing the two table sizes
+  n * W (DP by weight) and n * total_value (DP by value): DP by weight keeps,
+  for every capacity, the best reachable value; DP by value keeps, for every
+  total value, the least weight that reaches it and answers the largest value
+  whose weight fits.
+
+All arithmetic is exact integer arithmetic, so the chosen method never
+changes the answer -- only the running time.
+"""
 import os
 from bisect import bisect_right
 
